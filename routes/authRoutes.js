@@ -4,34 +4,49 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// REGISTER
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, password, role, department, year } = req.body;
+    const {
+      name,
+      email,
+      password,
+      role,
+      department,
+      year,
+      rollNumber   // ✅ NEW FIELD
+    } = req.body;
 
-    // Check if user already exists
+    // ✅ Check if user exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({ message: "User already exists" });
     }
 
-    // Hash password
+    // ✅ Hash password (KEEP SAME)
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
+    // ✅ Create user with new fields
     const newUser = await User.create({
       name,
       email,
       password: hashedPassword,
-      role,
+      role: role || "student",   // default role
       department,
-      year
+      year,
+      rollNumber                 // ✅ added here
     });
 
-    res.status(201).json({ message: "User registered successfully", user: newUser });
+    res.status(201).json({
+      message: "User registered successfully",
+      user: newUser
+    });
 
   } catch (error) {
-    res.status(500).json({ message: "Server Error", error });
+    console.log(error);
+    res.status(500).json({
+      message: "Server Error",
+      error
+    });
   }
 });
 // LOGIN
